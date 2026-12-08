@@ -32,11 +32,12 @@ body{background:#eef2fb}header{min-height:62px;font-size:20px;position:sticky;to
 .code{display:flex;gap:8px;align-items:flex-end}#q{margin-top:6px;border-bottom:2px solid #26a69a}#scan{width:60px;flex:none;margin:0;background:#c62828;font-size:22px;padding:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.acts button{font-size:13px;padding:18px 2px;margin-top:26px}
 button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8}#prev{text-align:center;font-weight:600;margin-top:12px}#tot{text-align:center}#count .card{margin-top:20px}
+#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;margin-bottom:8px}
 </style></head><body>
 <header><button id="back" class="hide" aria-label="Regresar">←</button><div><b id="title">Menú Inventario</b><small id="store">Sin catálogo</small></div></header>
 <main>
 <div id="home"><div class="hero"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="37" r="15" fill="#fff"/><path d="M22 76c0-14 8-19 14-19h28c6 0 14 5 14 19z" fill="#fff"/></svg><h2>Usuario de Inventario</h2><div>Gerente</div><small>Versión de prueba</small></div><div class="pad"><button class="btn menu" id="inv"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12h1M7 24h1M7 36h1" stroke-width="7" stroke-linecap="square"/><path d="M19 12h23M19 24h23M19 36h23" stroke-width="5" stroke-linecap="butt"/></svg><span>Inventario</span></button></div></div>
-<div id="menu" class="hide"><label class="btn menu" ><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span><input type="file" id="file" accept=".txt,text/plain" class="hide"></label><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
+<div id="menu" class="hide"><label class="btn menu" ><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span><input type="file" id="file" accept=".txt,text/plain" class="hide"></label><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío / Respaldos</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
 <div id="types" class="hide"><button class="btn menu" id="tPV"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Conteo Artículos PV</span></button><button class="btn menu" id="tBOD"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Conteo Artículos Bodega</span></button><button class="btn menu" id="out2"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button></div>
 <div id="send" class="hide"></div>
 <div id="count" class="hide"><div id="prod">
@@ -124,10 +125,7 @@ function render(){
     $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas';
     $('list').replaceChildren(...done.slice(0,200).map(([k,c])=>row(byKey.get(k),c.cj+' cj + '+c.pz+' pz')));
   }
-  if(view==='send')$('send').replaceChildren(...['PV','BOD'].map(k=>{
-    const d=el('section','','card');d.append(el('b',NAMES[k]),el('div',Object.keys(S.counts[k]).length+' productos contados'+(S.dirty[k]?' · SIN EXPORTAR':''),'mut'));
-    for(const[label,cls,fn]of[['Compartir TXT','ok',share],['Descargar TXT','',save]]){const b=el('button',label,cls);b.id=(fn===save?'down':'share')+k;b.onclick=()=>{type=k;fn()};d.append(b)}
-    return d}));
+  if(view==='send')renderSend();
 }
 function open(it){
   clearForm();cur=it;const c=counts()[it.f[2]];
@@ -151,7 +149,8 @@ async function loadFile(input){
   const file=input.files[0];input.value='';if(!file)return;
   const{items,bad}=parseLayout(await file.text());
   if(!items.length){$('msg').textContent='Ese archivo no parece un layout.';return alert('Ese archivo no parece un layout.')}
-  if(any()&&!confirm('Cambiar de catálogo borra las capturas actuales. ¿Continuar?'))return;
+  if(any()){if(!confirm('Hay capturas sin finalizar. Se guardan en Respaldos y se carga el nuevo catálogo. ¿Continuar?'))return;
+    try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}}
   const now=new Date();S={items,counts:{PV:{},BOD:{}},date:day(now),loaded:stamp(now),dirty:{}};
   index();render();await persist();
   const fixed=items.filter(i=>i.fix).length;
@@ -201,17 +200,46 @@ async function startCam(){
 function stopCam(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').classList.add('hide')}
 function beep(){navigator.vibrate&&navigator.vibrate(80);if(!audio)return;const o=audio.createOscillator();o.frequency.value=1500;o.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}
 
-function makeFile(){const n=new Date();return new File([buildTxt(n)],'CONT_'+S.items[0].f[0]+'_'+day(n)+'_'+hms(n).join('')+'_1.txt',{type:'text/plain'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
-const exported=()=>{S.dirty[type]=false;render();persist()};
-function save(){const f=makeFile();download(f);exported();return f}
-function finish(){
-  if(cur&&($('cj').value!==''||$('pz').value!==''))return alert('Tienes una captura sin guardar. Toca GUARDAR o limpia las cantidades.');
-  if(!confirm('¿Finalizar '+TITLES[type]+' y guardar el TXT?'))return;
-  const f=save();go('types');
-  $('mtext').textContent='Conteo finalizado. Archivo en Descargas:\n'+f.name;$('modal').classList.remove('hide');
+async function share(f){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else download(f)}
+const asFile=b=>new File([b.text],b.name,{type:'text/plain'});
+async function store(mode,fn){const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const backups=async()=>(await store('readonly',s=>s.getAll(IDBKeyRange.bound('bk:','bk:\uffff')))).reverse();
+let lastStamp=0;
+// guarda la copia y solo si quedó guardada borra las capturas de ese conteo
+async function close_(k){
+  let ms=Math.floor(Date.now()/1000)*1000;if(ms<=lastStamp)ms=lastStamp+1000;lastStamp=ms;
+  const n=new Date(ms),prev=type;type=k;
+  const b={type:k,when:stamp(n),products:Object.keys(S.counts[k]).length,name:'CONT_'+S.items[0].f[0]+'_'+day(n)+'_'+hms(n).join('')+'_1.txt',text:buildTxt(n)};
+  type=prev;
+  await store('readwrite',s=>s.put(b,'bk:'+ms+':'+k));
+  S.counts[k]={};S.dirty[k]=false;await persist();
+  return b;
 }
-async function share(){const f=makeFile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});exported()}catch(e){}}else save()}
+const pending=()=>['PV','BOD'].filter(k=>Object.keys(S.counts[k]).length);
+let busy=false;
+async function finish(k){
+  if(busy)return;
+  if(cur&&($('cj').value!==''||$('pz').value!==''))return alert('Tienes una captura sin guardar. Toca GUARDAR o limpia las cantidades.');
+  if(!confirm('¿Finalizar '+TITLES[k]+'?\nSe guarda el TXT, queda una copia en Respaldos y el conteo se pone en ceros.'))return;
+  busy=true;
+  try{
+    const b=await close_(k);download(asFile(b));go('send');
+    $('mtext').textContent='Conteo finalizado. Archivo en Descargas:\n'+b.name+'\nHay una copia en Respaldos.';$('modal').classList.remove('hide');
+  }catch(e){alert('No se pudo guardar el respaldo. El conteo NO se borró.')}
+  busy=false;
+}
+let drawing=0;
+async function renderSend(){
+  const me=++drawing,list=await backups();if(me!==drawing)return;
+  const card=(title,info,buttons)=>{const d=el('section','','card');d.append(el('b',title),el('div',info,'mut'));for(const[label,id,fn]of buttons){const x=el('button',label,'pri');if(id)x.id=id;x.onclick=fn;d.append(x)}return d};
+  const out=pending().map(k=>card(NAMES[k]+' (sin finalizar)',Object.keys(S.counts[k]).length+' productos contados',[['Finalizar y generar TXT','fin'+k,()=>finish(k)]]));
+  out.push(el('h3','Respaldos de conteos anteriores'));
+  if(!list.length)out.push(el('div','Todavía no hay respaldos.','mut'));
+  else out.push(el('div','Ojo: si vuelves a importar un archivo ya importado, se suma otra vez.','mut'));
+  for(const b of list)out.push(card(NAMES[b.type]+' · '+b.when.slice(6,8)+'/'+b.when.slice(4,6)+' '+b.when.slice(9,14),b.products+' productos · '+b.name,[['Compartir TXT','',()=>share(asFile(b))],['Descargar TXT','',()=>download(asFile(b))]]));
+  $('send').replaceChildren(...out);
+}
 
 $('file').onchange=e=>loadFile(e.target);
 $('inv').onclick=()=>go('menu');$('out').onclick=()=>go('home');$('out2').onclick=()=>go('menu');$('okbtn').onclick=()=>$('modal').classList.add('hide');
@@ -220,9 +248,11 @@ $('tPV').onclick=()=>{type='PV';go('count')};$('tBOD').onclick=()=>{type='BOD';g
 $('scan').onclick=startCam;$('close').onclick=stopCam;$('q').oninput=search;
 $('q').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('q').value.trim(),it=byKey.get(q)||(/^\d+$/.test(q)?findBarcode(q):null);if(it)open(it)};
 $('cj').oninput=$('pz').oninput=()=>{if(!cur)return;const t=(num('cj')||0)*+cur.f[8]+(num('pz')||0);$('tot').textContent='Total de esta captura: '+t+' piezas'};
-$('save').onclick=()=>commit(true);$('finish').onclick=finish;$('rep').onclick=()=>commit(false);
+$('save').onclick=()=>commit(true);$('finish').onclick=()=>finish(type);$('rep').onclick=()=>commit(false);
 $('cancel').onclick=()=>go('types');
-$('reset').onclick=()=>{if(!confirm((S.dirty.PV||S.dirty.BOD?'Hay capturas SIN EXPORTAR. ':'')+'¿Borrar las capturas de PV y Bodega y empezar un conteo nuevo?'))return;const n=new Date();S.counts={PV:{},BOD:{}};S.date=day(n);S.loaded=stamp(n);S.dirty={};render();persist()};
+$('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos.'))return;
+  try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}
+  const n=new Date();S.date=day(n);S.loaded=stamp(n);render();persist()};
 
 const wasm=Uint8Array.from(atob(WASM64),c=>c.charCodeAt(0));
 ZXingWASM.prepareZXingModule({overrides:{wasmBinary:wasm.buffer}});

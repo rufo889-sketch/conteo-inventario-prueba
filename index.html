@@ -32,13 +32,13 @@ body{background:#eef2fb}header{min-height:62px;font-size:20px;position:sticky;to
 .code{display:flex;gap:8px;align-items:flex-end}#q{margin-top:6px;border-bottom:2px solid #26a69a}#scan{width:60px;flex:none;margin:0;background:#c62828;font-size:22px;padding:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.acts button{font-size:13px;padding:18px 2px;margin-top:26px}
 button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8}#prev{text-align:center;font-weight:600;margin-top:12px}#tot{text-align:center}#count .card{margin-top:20px}
-#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:8px}
+#stores button{text-align:left}#stores small{display:block;font-weight:400;opacity:.85}#lock .f{margin-top:12px;width:100%}#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:8px}
 </style></head><body>
 <header><button id="back" class="hide" aria-label="Regresar">←</button><div><b id="title">Menú Inventario</b><small id="store">Sin catálogo</small></div></header>
 <main>
 <div id="home"><div class="hero"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="37" r="15" fill="#fff"/><path d="M22 76c0-14 8-19 14-19h28c6 0 14 5 14 19z" fill="#fff"/></svg><h2>Usuario de Inventario</h2><div>Gerente</div><small>Versión de prueba</small></div><div class="pad"><button class="btn menu" id="inv"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12h1M7 24h1M7 36h1" stroke-width="7" stroke-linecap="square"/><path d="M19 12h23M19 24h23M19 36h23" stroke-width="5" stroke-linecap="butt"/></svg><span>Inventario</span></button></div></div>
-<div id="menu" class="hide"><label class="btn menu" ><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span><input type="file" id="file" accept=".txt,text/plain" class="hide"></label><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío / Respaldos</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
-<div id="types" class="hide"><button class="btn menu" id="tPV"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Conteo Artículos PV</span></button><button class="btn menu" id="tBOD"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Conteo Artículos Bodega</span></button><button class="btn menu" id="out2"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button></div>
+<div id="menu" class="hide"><button class="btn menu" id="dl"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span></button><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío / Respaldos</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
+<div id="lock" class="hide pad"><section class="card"><b>Escribe la clave para entrar</b><input class="f" id="pass" type="password" autocomplete="current-password" aria-label="Clave"><button class="pri" id="enter">ENTRAR</button><div id="lmsg" class="mut"></div></section></div><div id="lay" class="hide pad"><h3>Elige la tienda</h3><div id="stores"></div><label class="btn" style="margin-top:24px">Cargar archivo desde el teléfono<input type="file" id="file" accept=".txt,text/plain" class="hide"></label></div><div id="types" class="hide"><button class="btn menu" id="tPV"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Conteo Artículos PV</span></button><button class="btn menu" id="tBOD"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Conteo Artículos Bodega</span></button><button class="btn menu" id="out2"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button></div>
 <div id="send" class="hide"></div>
 <div id="count" class="hide"><div id="prod">
 <div class="lbl">Codigo</div><div class="code"><input class="f" id="q" aria-label="Codigo" autocomplete="off" enterkeyhint="search"><button id="scan" aria-label="Escanear con la cámara">📷</button></div><div id="res"></div>
@@ -114,10 +114,11 @@ function clearForm(){
 }
 function go(v){view=v;stopCam();clearForm();render();scrollTo(0,0)}
 function render(){
-  for(const id of['home','menu','types','count','send'])$(id).classList.toggle('hide',id!==view);
-  $('back').classList.toggle('hide',view==='home');
-  $('title').textContent={home:'Inicio',menu:'Menú Inventario',types:'Orden Lay Out de Familias',send:'Archivo para envío',count:TITLES[type]}[view];
+  for(const id of['lock','home','menu','lay','types','count','send'])$(id).classList.toggle('hide',id!==view);
+  $('back').classList.toggle('hide',view==='home'||view==='lock');
+  $('title').textContent={lock:'Acceso',lay:'Descarga Lay Out',home:'Inicio',menu:'Menú Inventario',types:'Orden Lay Out de Familias',send:'Archivo para envío',count:TITLES[type]}[view];
   $('start').disabled=$('gen').disabled=$('reset').disabled=!S;
+  if(view==='lay')renderLay();
   if(!S)return;
   $('store').textContent=S.items[0].f[1]+' · '+S.items.length.toLocaleString('es-MX')+' productos';
   if(view==='count'){
@@ -149,12 +150,15 @@ async function commit(sum){
 }
 async function loadFile(input){
   const file=input.files[0];input.value='';if(!file)return;
-  const{items,bad}=parseLayout(await file.text());
+  await loadText(await file.text());
+}
+async function loadText(text){
+  const{items,bad}=parseLayout(text);
   if(!items.length){$('msg').textContent='Ese archivo no parece un layout.';return alert('Ese archivo no parece un layout.')}
   if(any()){if(!confirm('Hay capturas sin finalizar. Se guardan en Respaldos y se carga el nuevo catálogo. ¿Continuar?'))return;
     try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}}
   const now=new Date();S={items,counts:{PV:{},BOD:{}},date:day(now),loaded:stamp(now),dirty:{}};
-  index();render();await persist();
+  index();go('menu');await persist();
   const fixed=items.filter(i=>i.fix).length;
   $('mtext').textContent=('Descarga Realizada con éxito'+(fixed?'\nRegistros partidos que se unieron: '+fixed:'')+(bad?'\nRenglones que no se pudieron leer: '+bad:''));$('modal').classList.remove('hide');
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
@@ -219,11 +223,37 @@ async function close_(k){
   sync();
   return b;
 }
+// clave de acceso: la revisa el script de Google, no la app
+const api=async body=>{const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,clave:localStorage.getItem('clave')||body.clave})});if(!r.ok)throw new Error('red');const j=await r.json();if(j.error==='clave'&&!body.clave){localStorage.removeItem('clave');go('lock')}return j};
+async function login(){
+  const c=$('pass').value.trim();if(!c)return;
+  $('enter').disabled=true;$('lmsg').textContent='Revisando…';
+  try{const j=await api({accion:'entrar',clave:c});
+    if(j.ok){localStorage.setItem('clave',c);$('pass').value='';$('lmsg').textContent='';go('home');sync()}
+    else $('lmsg').textContent='Clave incorrecta.'}
+  catch(e){$('lmsg').textContent='Sin internet. La primera vez se necesita internet para entrar.'}
+  $('enter').disabled=false;
+}
+let layDraw=0;
+async function renderLay(){
+  const me=++layDraw,box=$('stores');box.replaceChildren(el('div','Buscando layouts en Drive…','mut'));
+  let j;try{j=await api({accion:'tiendas'})}catch(e){j=null}
+  if(me!==layDraw)return;
+  if(!j||!j.ok)return box.replaceChildren(el('div',j?'No se pudo leer la lista de layouts.':'Sin internet. Puedes cargar el archivo desde el teléfono.','mut'));
+  if(!j.tiendas.length)return box.replaceChildren(el('div','Todavía no hay layouts en Drive.','mut'));
+  box.replaceChildren(...j.tiendas.map(t=>{const b=el('button','','pri');b.append(el('div',t.nombre),el('small','Actualizado '+t.fecha));b.onclick=()=>pickLay(t,b);return b}));
+}
+async function pickLay(t,b){
+  if(busy)return;busy=true;const all=[...$('stores').querySelectorAll('button')];all.forEach(x=>x.disabled=true);b.querySelector('small').textContent='Descargando…';
+  try{const j=await api({accion:'layout',tienda:t.tienda});if(!j.ok)throw new Error(j.error);busy=false;await loadText(j.text)}
+  catch(e){alert('No se pudo descargar el layout. Revisa el internet e intenta otra vez.')}
+  busy=false;if(view==='lay')renderLay();
+}
 // sube a Drive los respaldos que falten; si no hay internet lo reintenta después
 const device=(()=>{let d=localStorage.getItem('device');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('device',d)}return d})();
 let syncing=null;
 function sync(){
-  if(!UPLOAD_URL)return Promise.resolve();
+  if(!UPLOAD_URL||!localStorage.getItem('clave'))return Promise.resolve();
   return syncing=syncing||(async()=>{
     try{
       const keys=await store('readonly',s=>s.getAllKeys(IDBKeyRange.bound('bk:','bk:\uffff')));
@@ -232,7 +262,7 @@ function sync(){
         if(!b||b.up===true)continue;
         let ok=false;
         try{
-          const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:b.name,text:b.text,type:b.type,when:b.when,device})});
+          const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:b.name,text:b.text,type:b.type,when:b.when,device,clave:localStorage.getItem('clave')})});
           ok=r.ok&&(await r.json()).ok===true;
         }catch(e){}
         if(!ok)break;
@@ -270,6 +300,7 @@ async function renderSend(){
 }
 
 $('file').onchange=e=>loadFile(e.target);
+$('dl').onclick=()=>go('lay');$('enter').onclick=login;$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
 $('inv').onclick=()=>go('menu');$('out').onclick=()=>go('home');$('out2').onclick=()=>go('menu');$('okbtn').onclick=()=>$('modal').classList.add('hide');
 $('start').onclick=()=>go('types');$('gen').onclick=()=>go('send');$('back').onclick=()=>go(view==='count'?'types':view==='menu'?'home':'menu');
 const enter=t=>{type=t;session=stamp(new Date());go('count')};
@@ -285,6 +316,6 @@ $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas 
 
 const wasm=Uint8Array.from(atob(WASM64),c=>c.charCodeAt(0));
 ZXingWASM.prepareZXingModule({overrides:{wasmBinary:wasm.buffer}});
-restore().then(s=>{if(s){S=s;index()}render();sync()});
+restore().then(s=>{if(s){S=s;index()}if(!localStorage.getItem('clave'))view='lock';render();sync()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

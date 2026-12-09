@@ -42,7 +42,7 @@ button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8
 <div id="send" class="hide"></div>
 <div id="count" class="hide"><div id="prod">
 <div class="lbl">Codigo</div><div class="code"><input class="f" id="q" aria-label="Codigo" autocomplete="off" enterkeyhint="search"><button id="scan" aria-label="Escanear con la cámara">📷</button></div><div id="res"></div>
-<input class="f" id="desc" placeholder="Descripcion" aria-label="Descripcion" readonly tabindex="-1"><div class="row"><input class="f" id="facing" placeholder="Facing" aria-label="Facing" readonly tabindex="-1"><input class="f" id="status" placeholder="Status" aria-label="Status" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="cj" placeholder="Caja" aria-label="Caja" inputmode="numeric"><input class="f" id="uxc" placeholder="U x caja" aria-label="U x caja" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="pz" placeholder="Piezas" aria-label="Piezas" inputmode="numeric"><span></span></div>
+<input class="f" id="desc" placeholder="Descripcion" aria-label="Descripcion" readonly tabindex="-1"><div class="row"><input class="f" id="facing" placeholder="Facing" aria-label="Facing" readonly tabindex="-1"><input class="f" id="status" placeholder="Status" aria-label="Status" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="cj" placeholder="Caja" aria-label="Caja" inputmode="numeric" enterkeyhint="next"><input class="f" id="uxc" placeholder="U x caja" aria-label="U x caja" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="pz" placeholder="Piezas" aria-label="Piezas" inputmode="numeric" enterkeyhint="done"><span></span></div>
 <div id="prev"></div><div id="tot" class="mut"></div>
 <div class="row3 acts"><button class="pri" id="save">GUARDAR</button><button class="pri" id="cancel">SALIR</button><button class="pri" id="finish" disabled>FINALIZAR</button></div><button id="rep" class="hide">REEMPLAZAR lo ya contado</button></div>
 <section class="card"><b id="sum"></b><div id="list"></div></section>
@@ -308,7 +308,10 @@ $('tPV').onclick=()=>enter('PV');$('tBOD').onclick=()=>enter('BOD');
 $('scan').onclick=startCam;$('close').onclick=stopCam;$('q').oninput=search;
 $('q').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('q').value.trim(),it=byKey.get(q)||(/^\d+$/.test(q)?findBarcode(q):null);if(it)open(it)};
 $('cj').oninput=$('pz').oninput=()=>{if(!cur)return;const t=(num('cj')||0)*+cur.f[8]+(num('pz')||0);$('tot').textContent='Total de esta captura: '+t+' piezas'};
-$('save').onclick=()=>commit(true);$('finish').onclick=()=>finish(type);$('rep').onclick=()=>commit(false);
+$('save').onclick=()=>commit(true);
+// Enter del teclado: de cajas pasa a piezas y en piezas guarda, como la app original
+$('cj').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').focus()}};
+$('pz').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').blur();commit(true)}};$('finish').onclick=()=>finish(type);$('rep').onclick=()=>commit(false);
 $('cancel').onclick=()=>go('types');
 $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos.'))return;
   try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}

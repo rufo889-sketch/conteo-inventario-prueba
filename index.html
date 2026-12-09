@@ -32,13 +32,13 @@ body{background:#eef2fb}header{min-height:62px;font-size:20px;position:sticky;to
 .code{display:flex;gap:8px;align-items:flex-end}#q{margin-top:6px;border-bottom:2px solid #26a69a}#scan{width:60px;flex:none;margin:0;background:#c62828;font-size:22px;padding:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.acts button{font-size:13px;padding:18px 2px;margin-top:26px}
 button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8}#sum{white-space:pre-line}#prev{text-align:center;font-weight:600;margin-top:12px}#tot{text-align:center}#count .card{margin-top:20px}
-#stores button{text-align:left}#stores small{display:block;font-weight:400;opacity:.85}#lock .f{margin-top:12px;width:100%}#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:8px}
+#stores button,#recs button{text-align:left}#recs small,#stores small{display:block;font-weight:400;opacity:.85}#lock .f{margin-top:12px;width:100%}#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:8px}
 </style></head><body>
 <header><button id="back" class="hide" aria-label="Regresar">←</button><div><b id="title">Menú Inventario</b><small id="store">Sin catálogo</small></div></header>
 <main>
 <div id="home"><div class="hero"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="37" r="15" fill="#fff"/><path d="M22 76c0-14 8-19 14-19h28c6 0 14 5 14 19z" fill="#fff"/></svg><h2>Usuario de Inventario</h2><div>Gerente</div><small>Versión de prueba</small></div><div class="pad"><button class="btn menu" id="inv"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12h1M7 24h1M7 36h1" stroke-width="7" stroke-linecap="square"/><path d="M19 12h23M19 24h23M19 36h23" stroke-width="5" stroke-linecap="butt"/></svg><span>Inventario</span></button></div></div>
-<div id="menu" class="hide"><button class="btn menu" id="dl"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span></button><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío / Respaldos</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
-<div id="lock" class="hide pad"><section class="card"><b>Escribe la clave para entrar</b><input class="f" id="pass" type="password" autocomplete="current-password" aria-label="Clave"><button class="pri" id="enter">ENTRAR</button><div id="lmsg" class="mut"></div></section></div><div id="lay" class="hide pad"><h3>Elige la tienda</h3><div id="stores"></div><label class="btn" style="margin-top:24px">Cargar archivo desde el teléfono<input type="file" id="file" accept=".txt,text/plain" class="hide"></label></div><div id="types" class="hide"><button class="btn menu" id="tPV"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Conteo Artículos PV</span></button><button class="btn menu" id="tBOD"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Conteo Artículos Bodega</span></button><button class="btn menu" id="out2"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button></div>
+<div id="menu" class="hide"><button class="btn menu" id="dl"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24a14 14 0 1 0 5-11"/><path d="M5 22l5 6 6-5"/></svg><span>Descarga Lay Out</span></button><button class="btn menu" id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Iniciar Conteo</span></button><button class="btn menu" id="gen"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Generar Archivo LayOut para envío / Respaldos</span></button><button class="btn menu" id="out"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button><button id="recover" class="link">Recuperar captura desde Drive</button><button id="reset" class="link">Borrar capturas (conteo nuevo)</button><div id="msg"></div></div>
+<div id="lock" class="hide pad"><section class="card"><b>Escribe la clave para entrar</b><input class="f" id="pass" type="password" autocomplete="current-password" aria-label="Clave"><button class="pri" id="enter">ENTRAR</button><div id="lmsg" class="mut"></div></section></div><div id="lay" class="hide pad"><h3>Elige la tienda</h3><div id="stores"></div><label class="btn" style="margin-top:24px">Cargar archivo desde el teléfono<input type="file" id="file" accept=".txt,text/plain" class="hide"></label></div><div id="rec" class="hide pad"><h3>Capturas en curso respaldadas</h3><div class="mut">Elige cuál traer a este celular. Primero carga el layout de la tienda.</div><div id="stores2"><div id="recs"></div></div></div><div id="types" class="hide"><button class="btn menu" id="tPV"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14l6-6 24 17 6 15-16-3L6 20z"/><path d="M12 8v8l20 15M36 25l-4 6-6 6"/></svg><span>Conteo Artículos PV</span></button><button class="btn menu" id="tBOD"><svg viewBox="0 0 48 48" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10l38 14L9 40l11-16z"/><path d="M5 10l38 14H20z" fill="#c62828"/></svg><span>Conteo Artículos Bodega</span></button><button class="btn menu" id="out2"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8H8v32h10" stroke-width="6"/><path d="M18 20h10v-9l15 13-15 13v-9H18z" fill="#111"/></svg><span>Salir</span></button></div>
 <div id="send" class="hide"></div>
 <div id="count" class="hide"><div id="prod">
 <div class="lbl">Codigo</div><div class="code"><input class="f" id="q" aria-label="Codigo" autocomplete="off" enterkeyhint="search"><button id="scan" aria-label="Escanear con la cámara">📷</button></div><div id="res"></div>
@@ -114,10 +114,10 @@ function clearForm(){
 }
 function go(v){view=v;stopCam();clearForm();render();scrollTo(0,0)}
 function render(){
-  for(const id of['lock','home','menu','lay','types','count','send'])$(id).classList.toggle('hide',id!==view);
+  for(const id of['lock','home','menu','lay','rec','types','count','send'])$(id).classList.toggle('hide',id!==view);
   $('back').classList.toggle('hide',view==='home'||view==='lock');
-  $('title').textContent={lock:'Acceso',lay:'Descarga Lay Out',home:'Inicio',menu:'Menú Inventario',types:'Orden Lay Out de Familias',send:'Archivo para envío',count:TITLES[type]}[view];
-  $('start').disabled=$('gen').disabled=$('reset').disabled=!S;
+  $('title').textContent={lock:'Acceso',lay:'Descarga Lay Out',rec:'Recuperar captura',home:'Inicio',menu:'Menú Inventario',types:'Orden Lay Out de Familias',send:'Archivo para envío',count:TITLES[type]}[view];
+  $('start').disabled=$('gen').disabled=$('reset').disabled=$('recover').disabled=!S;
   if(view==='lay')renderLay();
   if(!S)return;
   $('store').textContent=S.items[0].f[1]+' · '+S.items.length.toLocaleString('es-MX')+' productos';
@@ -125,10 +125,12 @@ function render(){
     $('finish').disabled=!Object.keys(counts()).length;
     const done=Object.entries(counts()).sort((a,b)=>b[1].t-a[1].t);
     let total=0;for(const[k,c]of done)total+=c.cj*+byKey.get(k).f[8]+c.pz;
-    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'');
+    const cu=S.cup&&S.cup[type];
+    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'')+(UPLOAD_URL&&done.length?(cu?'\n☁ Respaldado en línea '+hms(new Date(cu)).slice(0,2).join(':'):'\n☁ Pendiente de respaldar en línea'):'');
     $('list').replaceChildren(...done.slice(0,200).map(([k,c])=>row(byKey.get(k),c.cj+' cj + '+c.pz+' pz')));
   }
   if(view==='send')renderSend();
+  if(view==='rec')renderRec();
 }
 function open(it,mode){
   clearForm();cur=it;const c=counts()[it.f[2]];
@@ -147,7 +149,7 @@ async function commit(sum){
   const k=cur.f[2],c=counts()[k];
   if(editing)sum=false;
   if(sum&&c){cj+=c.cj;pz+=c.pz}
-  counts()[k]={cj,pz,mod:stamp(new Date()),ses:session,t:Date.now()};S.dirty[type]=true;
+  counts()[k]={cj,pz,mod:stamp(new Date()),ses:session,t:Date.now()};S.dirty[type]=true;cloudDirty(type);
   const again=cur.scanned;delete cur.scanned;clearForm();render();await persist();
   if(again)startCam();
 }
@@ -159,7 +161,8 @@ async function loadText(text){
   const{items,bad}=parseLayout(text);
   if(!items.length){$('msg').textContent='Ese archivo no parece un layout.';return alert('Ese archivo no parece un layout.')}
   if(any()){if(!confirm('Hay capturas sin finalizar. Se guardan en Respaldos y se carga el nuevo catálogo. ¿Continuar?'))return;
-    try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}}
+    try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}
+    await backupNow()}
   const now=new Date();S={items,counts:{PV:{},BOD:{}},date:day(now),loaded:stamp(now),dirty:{}};
   index();go('menu');await persist();
   const fixed=items.filter(i=>i.fix).length;
@@ -222,7 +225,7 @@ async function close_(k){
   const b={type:k,when:stamp(n),products:Object.keys(S.counts[k]).length,name:'CONT_'+S.items[0].f[0]+'_'+day(n)+'_'+hms(n).join('')+'_1.txt',text:buildTxt(n),up:false};
   type=prev;
   await store('readwrite',s=>s.put(b,'bk:'+ms+':'+k));
-  S.counts[k]={};S.dirty[k]=false;await persist();
+  S.counts[k]={};S.dirty[k]=false;cloudDirty(k);await persist();
   sync();
   return b;
 }
@@ -274,7 +277,43 @@ function sync(){
     }finally{syncing=null;if(view==='send')renderSend()}
   })();
 }
-addEventListener('online',()=>sync());
+addEventListener('online',()=>{sync();backupNow()});
+// ---- respaldo en línea de la captura en curso (por si borran el navegador o pierden el celular)
+function cloudDirty(t){if(!S)return;S.cup=S.cup||{};S.cup[t]=0;clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
+let backing=null;
+function backupNow(){
+  if(!UPLOAD_URL||!S||!S.cup||!localStorage.getItem('clave'))return Promise.resolve();
+  return backing=backing||(async()=>{
+    try{for(const t of['PV','BOD']){
+      if(S.cup[t]!==0)continue;
+      const j=await api({accion:'avance',tienda:S.items[0].f[0],device,type:t,counts:S.counts[t],date:S.date,loaded:S.loaded,when:stamp(new Date())});
+      if(!j.ok)break;
+      if(S.cup[t]===0)S.cup[t]=Date.now();
+    }}catch(e){}
+    finally{backing=null;await persist();if(view==='count')render()}
+  })();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)backupNow()});
+setInterval(()=>backupNow(),2*60*1000);
+let recDraw=0;
+async function renderRec(){
+  const me=++recDraw,box=$('recs');box.replaceChildren(el('div','Buscando respaldos en Drive…','mut'));
+  let j;try{j=await api({accion:'avances',tienda:S.items[0].f[0]})}catch(e){j=null}
+  if(me!==recDraw)return;
+  if(!j||!j.ok)return box.replaceChildren(el('div','Sin internet. Intenta de nuevo con señal.','mut'));
+  if(!j.avances.length)return box.replaceChildren(el('div','No hay capturas en curso respaldadas de esta tienda.','mut'));
+  box.replaceChildren(...j.avances.map(a=>{const b=el('button','','pri');b.append(el('div',NAMES[a.type]+' · '+a.n+' productos'),el('small','Equipo '+a.device+(a.device===device?' (este celular)':'')+' · respaldado '+a.fecha));b.onclick=()=>pickRec(a,b);return b}));
+}
+async function pickRec(a,b){
+  b.querySelector('small').textContent='Descargando…';
+  let j;try{j=await api({accion:'avance_get',tienda:S.items[0].f[0],archivo:a.archivo})}catch(e){j=null}
+  if(!j||!j.ok){alert('No se pudo descargar el respaldo.');return renderRec()}
+  const c={};let fuera=0;for(const[k,v]of Object.entries(j.avance.counts||{}))if(byKey.has(k))c[k]=v;else fuera++;
+  const now=Object.keys(S.counts[a.type]).length;
+  if(!confirm('¿Recuperar '+NAMES[a.type]+' con '+Object.keys(c).length+' productos?'+(now?'\nSe reemplaza lo que hay ahorita en este celular ('+now+' productos).':'')+(fuera?'\n'+fuera+' claves no están en el layout cargado y se omiten.':'')))return renderRec();
+  S.counts[a.type]=c;S.dirty[a.type]=true;cloudDirty(a.type);await persist();
+  alert('Captura recuperada. Entra a Iniciar Conteo para seguir.');go('menu');
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>sync(),5*60*1000);
 const pending=()=>['PV','BOD'].filter(k=>Object.keys(S.counts[k]).length);
@@ -307,7 +346,7 @@ async function renderSend(){
 }
 
 $('file').onchange=e=>loadFile(e.target);
-$('dl').onclick=()=>go('lay');$('enter').onclick=login;$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
+$('dl').onclick=()=>go('lay');$('enter').onclick=login;$('recover').onclick=()=>go('rec');$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
 $('inv').onclick=()=>go('menu');$('out').onclick=()=>go('home');$('out2').onclick=()=>go('menu');$('okbtn').onclick=()=>$('modal').classList.add('hide');
 $('start').onclick=()=>go('types');$('gen').onclick=()=>go('send');$('back').onclick=()=>go(view==='count'?'types':view==='menu'?'home':'menu');
 const enter=t=>{type=t;session=stamp(new Date());go('count')};
@@ -319,7 +358,7 @@ $('save').onclick=()=>commit(true);
 // Enter del teclado: de cajas pasa a piezas y en piezas guarda, como la app original
 $('cj').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').focus()}};
 $('pz').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').blur();commit(true)}};$('finish').onclick=()=>finish(type);$('rep').onclick=()=>commit(false);
-$('del').onclick=async()=>{if(!cur||!counts()[cur.f[2]])return;if(!confirm('¿Quitar '+cur.f[3]+' del conteo?'))return;delete counts()[cur.f[2]];S.dirty[type]=true;clearForm();render();await persist()};
+$('del').onclick=async()=>{if(!cur||!counts()[cur.f[2]])return;if(!confirm('¿Quitar '+cur.f[3]+' del conteo?'))return;delete counts()[cur.f[2]];S.dirty[type]=true;cloudDirty(type);clearForm();render();await persist()};
 $('cancel').onclick=()=>go('types');
 $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos.'))return;
   try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}
@@ -327,6 +366,6 @@ $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas 
 
 const wasm=Uint8Array.from(atob(WASM64),c=>c.charCodeAt(0));
 ZXingWASM.prepareZXingModule({overrides:{wasmBinary:wasm.buffer}});
-restore().then(s=>{if(s){S=s;index()}if(!localStorage.getItem('clave'))view='lock';render();sync()});
+restore().then(s=>{if(s){S=s;index();if(!S.cup){S.cup={};for(const t of['PV','BOD'])if(Object.keys(S.counts[t]).length)S.cup[t]=0}}if(!localStorage.getItem('clave'))view='lock';render();sync();backupNow()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

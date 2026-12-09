@@ -31,7 +31,7 @@ body{background:#eef2fb}header{min-height:62px;font-size:20px;position:sticky;to
 .f::placeholder{color:#b91c1c}.lbl{text-align:center;color:#26a69a;font-size:14px}
 .code{display:flex;gap:8px;align-items:flex-end}#q{margin-top:6px;border-bottom:2px solid #26a69a}#scan{width:60px;flex:none;margin:0;background:#c62828;font-size:22px;padding:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.acts button{font-size:13px;padding:18px 2px;margin-top:26px}
-button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8}#prev{text-align:center;font-weight:600;margin-top:12px}#tot{text-align:center}#count .card{margin-top:20px}
+button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8}#sum{white-space:pre-line}#prev{text-align:center;font-weight:600;margin-top:12px}#tot{text-align:center}#count .card{margin-top:20px}
 #stores button{text-align:left}#stores small{display:block;font-weight:400;opacity:.85}#lock .f{margin-top:12px;width:100%}#send h3{margin:18px 0 8px;font-size:16px}#send .mut{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:8px}
 </style></head><body>
 <header><button id="back" class="hide" aria-label="Regresar">←</button><div><b id="title">Menú Inventario</b><small id="store">Sin catálogo</small></div></header>
@@ -44,7 +44,7 @@ button:disabled.menu{opacity:1}#finish:disabled{background:#e2e8f0;color:#94a3b8
 <div class="lbl">Codigo</div><div class="code"><input class="f" id="q" aria-label="Codigo" autocomplete="off" enterkeyhint="search"><button id="scan" aria-label="Escanear con la cámara">📷</button></div><div id="res"></div>
 <input class="f" id="desc" placeholder="Descripcion" aria-label="Descripcion" readonly tabindex="-1"><div class="row"><input class="f" id="facing" placeholder="Facing" aria-label="Facing" readonly tabindex="-1"><input class="f" id="status" placeholder="Status" aria-label="Status" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="cj" placeholder="Caja" aria-label="Caja" inputmode="numeric" enterkeyhint="next"><input class="f" id="uxc" placeholder="U x caja" aria-label="U x caja" readonly tabindex="-1"></div><div class="row3"><span></span><input class="f" id="pz" placeholder="Piezas" aria-label="Piezas" inputmode="numeric" enterkeyhint="done"><span></span></div>
 <div id="prev"></div><div id="tot" class="mut"></div>
-<div class="row3 acts"><button class="pri" id="save">GUARDAR</button><button class="pri" id="cancel">SALIR</button><button class="pri" id="finish" disabled>FINALIZAR</button></div><button id="rep" class="hide">REEMPLAZAR lo ya contado</button></div>
+<div class="row3 acts"><button class="pri" id="save">GUARDAR</button><button class="pri" id="cancel">SALIR</button><button class="pri" id="finish" disabled>FINALIZAR</button></div><button id="rep" class="hide">REEMPLAZAR lo ya contado</button><button id="del" class="hide bad">Quitar este producto del conteo</button></div>
 <section class="card"><b id="sum"></b><div id="list"></div></section>
 </div></main>
 <div id="modal" class="hide"><div class="box"><div class="top"><div class="chk">✓</div><b>Información</b></div><div class="body"><p id="mtext"></p><button class="pri" id="okbtn">ACEPTAR</button></div></div></div>
@@ -62,7 +62,7 @@ const day=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const hms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad);
 const stamp=d=>day(d)+' '+hms(d).join(':');
 let session='';
-let S=null,byKey=new Map(),byBar=new Map(),cur=null,view='home',type='PV';
+let editing=false,S=null,byKey=new Map(),byBar=new Map(),cur=null,view='home',type='PV';
 const NAMES={PV:'Artículos PV',BOD:'Artículos Bodega'};
 const TITLES={PV:'Conteo Inventario PV',BOD:'Conteo Inventario Bodega'};
 const counts=()=>S.counts[type];
@@ -106,11 +106,11 @@ async function persist(){
 async function restore(){const db=await dbp;return new Promise(ok=>{const r=db.transaction('s').objectStore('s').get('state');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
 
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
-function row(it,extra){const d=el('div','','item');d.append(el('div',it.f[3]+' '+it.f[4]),el('small','Clave '+it.f[2]+' · '+it.f[5]+(extra?' · '+extra:'')));d.onclick=()=>open(it);return d}
+function row(it,extra){const d=el('div','','item');d.append(el('div',it.f[3]+' '+it.f[4]),el('small','Clave '+it.f[2]+' · '+it.f[5]+(extra?' · '+extra:'')));d.onclick=()=>open(it,extra&&counts()[it.f[2]]?'edit':'');return d}
 function clearForm(){
   cur=null;for(const id of['q','desc','facing','status','uxc','cj','pz'])$(id).value='';
   $('res').replaceChildren();$('prev').textContent='';$('tot').textContent='';
-  $('save').textContent='GUARDAR';$('rep').classList.add('hide');
+  editing=false;$('save').textContent='GUARDAR';$('rep').classList.add('hide');$('del').classList.add('hide');
 }
 function go(v){view=v;stopCam();clearForm();render();scrollTo(0,0)}
 function render(){
@@ -125,14 +125,16 @@ function render(){
     $('finish').disabled=!Object.keys(counts()).length;
     const done=Object.entries(counts()).sort((a,b)=>b[1].t-a[1].t);
     let total=0;for(const[k,c]of done)total+=c.cj*+byKey.get(k).f[8]+c.pz;
-    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas';
+    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'');
     $('list').replaceChildren(...done.slice(0,200).map(([k,c])=>row(byKey.get(k),c.cj+' cj + '+c.pz+' pz')));
   }
   if(view==='send')renderSend();
 }
-function open(it){
+function open(it,mode){
   clearForm();cur=it;const c=counts()[it.f[2]];
   $('q').value=it.f[5]||it.f[2];$('desc').value=it.f[3]+' '+it.f[4];$('facing').value=it.f[9];$('status').value=it.f[7];$('uxc').value=it.f[8];
+  // corregir lo ya capturado: se tocó el producto en la lista de contados
+  if(c&&mode==='edit'){editing=true;$('prev').textContent='Corrigiendo: estaba en '+c.cj+' cajas y '+c.pz+' piezas';$('cj').value=c.cj;$('pz').value=c.pz;$('save').textContent='GUARDAR CAMBIO';$('del').classList.remove('hide');$('cj').oninput();scrollTo(0,0);$('cj').focus();$('cj').select();return}
   if(c){$('prev').textContent='Ya contado: '+c.cj+' cajas y '+c.pz+' piezas';$('save').textContent='SUMAR';$('rep').classList.remove('hide')}
   scrollTo(0,0);$('cj').focus();
 }
@@ -143,6 +145,7 @@ async function commit(sum){
   if(isNaN(cj)||isNaN(pz))return alert('Usa solo números enteros.');
   if($('cj').value===''&&$('pz').value==='')return alert('Captura cajas o piezas (puede ser 0).');
   const k=cur.f[2],c=counts()[k];
+  if(editing)sum=false;
   if(sum&&c){cj+=c.cj;pz+=c.pz}
   counts()[k]={cj,pz,mod:stamp(new Date()),ses:session,t:Date.now()};S.dirty[type]=true;
   const again=cur.scanned;delete cur.scanned;clearForm();render();await persist();
@@ -312,6 +315,7 @@ $('save').onclick=()=>commit(true);
 // Enter del teclado: de cajas pasa a piezas y en piezas guarda, como la app original
 $('cj').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').focus()}};
 $('pz').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pz').blur();commit(true)}};$('finish').onclick=()=>finish(type);$('rep').onclick=()=>commit(false);
+$('del').onclick=async()=>{if(!cur||!counts()[cur.f[2]])return;if(!confirm('¿Quitar '+cur.f[3]+' del conteo?'))return;delete counts()[cur.f[2]];S.dirty[type]=true;clearForm();render();await persist()};
 $('cancel').onclick=()=>go('types');
 $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos.'))return;
   try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}

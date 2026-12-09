@@ -282,7 +282,11 @@ let busy=false;
 async function finish(k){
   if(busy)return;
   if(cur&&($('cj').value!==''||$('pz').value!==''))return alert('Tienes una captura sin guardar. Toca GUARDAR o limpia las cantidades.');
-  if(!confirm('¿Finalizar '+TITLES[k]+'?\nSe guarda el TXT, queda una copia en Respaldos y el conteo se pone en ceros.'))return;
+  const nk=Object.keys(S.counts[k]).length;let pzs=0;for(const[kk,c]of Object.entries(S.counts[k]))pzs+=c.cj*+byKey.get(kk).f[8]+c.pz;
+  if(!confirm('¿Estás seguro de FINALIZAR '+TITLES[k]+'?\n\n'+nk+' productos contados · '+pzs.toLocaleString('es-MX')+' piezas.\n\nSe genera el TXT, se sube a Drive y la captura se pone en ceros. Ya no podrás seguir agregando a este conteo.'))return;
+  const w=prompt('Para confirmar, escribe la palabra FINALIZAR');
+  if(w===null)return;
+  if(w.trim().toUpperCase()!=='FINALIZAR')return alert('No se finalizó. El conteo sigue abierto.');
   busy=true;
   try{
     const b=await close_(k);download(asFile(b));go('send');

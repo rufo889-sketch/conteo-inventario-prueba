@@ -102,8 +102,9 @@ function buildTxt(now){
 }
 // almacenamiento en el teléfono
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('conteo',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-let persisting=0;
+let persisting=0,dead=false;
 async function persist(){
+  if(dead)return;
   persisting++;
   try{const db=await dbp;await new Promise((ok,no)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'state');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
   catch(e){alert('No se pudo guardar en el teléfono. Exporta el TXT ahora.')}
@@ -149,6 +150,7 @@ function open(it,mode){
 }
 const num=id=>{const v=$(id).value.trim();return v===''?0:/^\d{1,6}$/.test(v)?+v:NaN};
 async function commit(sum){
+  if(dead)return;
   if(!cur)return alert('Escanea o captura un código primero.');
   let cj=num('cj'),pz=num('pz');
   if(isNaN(cj)||isNaN(pz))return alert('Usa solo números enteros.');
@@ -271,7 +273,7 @@ async function pickLay(t,b){
 const device=(()=>{let d=localStorage.getItem('device');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('device',d)}return d})();
 let syncing=null;
 function sync(){
-  if(!UPLOAD_URL||!localStorage.getItem('clave'))return Promise.resolve();
+  if(dead||!UPLOAD_URL||!localStorage.getItem('clave'))return Promise.resolve();
   return syncing=syncing||(async()=>{
     try{
       const keys=await store('readonly',s=>s.getAllKeys(IDBKeyRange.bound('bk:','bk:\uffff')));
@@ -295,17 +297,17 @@ const cver={PV:0,BOD:0};
 function cloudDirty(t){if(!S)return;S.cup=S.cup||{};S.cup[t]=0;cver[t]++;clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
 let backing=null;
 function backupNow(){
-  if(!UPLOAD_URL||!S||!S.cup||!localStorage.getItem('clave'))return Promise.resolve();
+  if(dead||!UPLOAD_URL||!S||!S.cup||!localStorage.getItem('clave'))return Promise.resolve();
   return backing=backing||(async()=>{
-    const s=S;let ok=true;
+    const s=S;let ok=true,up=false;
     try{for(const t of['PV','BOD']){
       if(s.cup[t]!==0)continue;
       const v=cver[t];
       const j=await api({accion:'avance',tienda:s.items[0].f[0],device,type:t,counts:s.counts[t],capturista:who(),date:s.date,loaded:s.loaded,when:stamp(new Date())});
       if(!j.ok){ok=false;break}
-      if(s.cup[t]===0&&cver[t]===v)s.cup[t]=Date.now();
+      if(s.cup[t]===0&&cver[t]===v){s.cup[t]=Date.now();up=true}
     }}catch(e){ok=false}
-    finally{backing=null;await persist();if(view==='count')render()}
+    finally{backing=null;if(up&&S===s)await persist();if(view==='count')render()}
     // quedó algo pendiente (se capturó mientras subía): otro intento en 15 s; si falló, el de cada 2 min
     if(S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,ok?15000:30000)}
   })();
@@ -315,9 +317,9 @@ setInterval(()=>backupNow(),2*60*1000);
 $('sum').onclick=()=>{if(S&&S.cup&&S.cup[type]===0)backupNow()};
 // versión nueva publicada: se recarga sola en un momento seguro (sin producto abierto, sin cantidades escritas,
 // sin subir ni guardar). La captura está guardada en el teléfono, así que recargar no la borra.
-const VER='10/12 10:46',BID='466b28e3';let newVer=false;
+const VER='10/12 10:51',BID='bd49e870';let newVer=false;
 // la cámara: ni abierta, ni abriéndose, ni cerrada hace menos de 15 s (Android la tarda en soltar)
-function safeToReload(){return newVer&&!cur&&!editing&&!busy&&!backing&&!syncing&&!persisting&&!stream&&!camOn&&$('cam').classList.contains('hide')&&Date.now()-camAt>15000&&
+function safeToReload(){return newVer&&!dead&&!cur&&!editing&&!busy&&!backing&&!syncing&&!persisting&&!stream&&!camOn&&$('cam').classList.contains('hide')&&Date.now()-camAt>15000&&
   !$('q').value&&!$('cj').value&&!$('pz').value&&$('modal').classList.contains('hide')}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(Date.now()-(+sessionStorage.getItem('recargado')||0)<60000)return; // se acaba de recargar: no repetir
@@ -403,6 +405,17 @@ $('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas 
 
 const wasm=Uint8Array.from(atob(WASM64),c=>c.charCodeAt(0));
 ZXingWASM.prepareZXingModule({overrides:{wasmBinary:wasm.buffer}});
-restore().then(s=>{if(s){S=s;index();if(!S.cup){S.cup={};for(const t of['PV','BOD'])if(Object.keys(S.counts[t]).length)S.cup[t]=0}}if(!localStorage.getItem('clave'))view='lock';else if(!who()){view='who';afterWho='home'}render();sync();backupNow()});
+// una sola pestaña de la liga a la vez: la que se abre al último se queda con la captura y la cámara;
+// las demás sueltan la cámara y ya no guardan nada (una pestaña vieja podía escribir su captura vieja encima)
+const tab=Math.random().toString(36).slice(2),bc='BroadcastChannel'in self?new BroadcastChannel('conteo'):null;
+function die(){if(dead)return;dead=true;stopCam();clearTimeout(cloudDirty.tm);
+  $('mtext').textContent='La app se abrió en otra pestaña. Cierra esta pestaña y sigue en la otra. Tu captura está en la otra pestaña.';
+  $('okbtn').classList.add('hide');$('modal').classList.remove('hide')}
+const handoff=new Promise(ok=>{if(!bc)return ok();
+  bc.onmessage=async e=>{const m=e.data||{};
+    if(m.t==='hola'&&m.tab!==tab){if(!dead&&S)await persist();die();bc.postMessage({t:'listo',to:m.tab})}
+    if(m.t==='listo'&&m.to===tab)ok()};
+  bc.postMessage({t:'hola',tab});setTimeout(ok,700)});
+handoff.then(restore).then(s=>{if(s){S=s;index();if(!S.cup){S.cup={};for(const t of['PV','BOD'])if(Object.keys(S.counts[t]).length)S.cup[t]=0}}if(!localStorage.getItem('clave'))view='lock';else if(!who()){view='who';afterWho='home'}render();sync();backupNow()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

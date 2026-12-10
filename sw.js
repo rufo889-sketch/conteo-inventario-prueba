@@ -1,4 +1,4 @@
-const C='conteo-f8a60f68';
+const C='conteo-466b28e3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.json'].map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // Si la red tarda más de 3 s (4G débil) se abre la copia guardada en el teléfono

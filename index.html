@@ -102,12 +102,9 @@ function buildTxt(now){
 }
 // almacenamiento en el teléfono
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('conteo',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-let persisting=0;
 async function persist(){
-  persisting++;
   try{const db=await dbp;await new Promise((ok,no)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'state');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
   catch(e){alert('No se pudo guardar en el teléfono. Exporta el TXT ahora.')}
-  finally{persisting--}
 }
 async function restore(){const db=await dbp;return new Promise(ok=>{const r=db.transaction('s').objectStore('s').get('state');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
 
@@ -133,7 +130,7 @@ function render(){
     const done=Object.entries(counts()).sort((a,b)=>b[1].t-a[1].t);
     let total=0;for(const[k,c]of done)total+=c.cj*+byKey.get(k).f[8]+c.pz;
     const cu=S.cup&&S.cup[type];
-    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'')+(UPLOAD_URL&&done.length?(cu?'\n☁ Respaldado en línea '+hms(new Date(cu)).slice(0,2).join(':'):'\n☁ Pendiente de respaldar en línea (toca aquí para subir)'):'')+'\nVersión '+VER;
+    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'')+(UPLOAD_URL&&done.length?(cu?'\n☁ Respaldado en línea '+hms(new Date(cu)).slice(0,2).join(':'):'\n☁ Pendiente de respaldar en línea'):'');
     $('list').replaceChildren(...done.slice(0,200).map(([k,c])=>row(byKey.get(k),c.cj+' cj + '+c.pz+' pz')));
   }
   if(view==='send')renderSend();
@@ -186,9 +183,9 @@ function search(){
   $('res').replaceChildren(...(out.length?out.map(i=>row(i)):[el('div','Sin resultados','item')]));
 }
 // cámara
-let stream=null,run=0,audio=null,camAt=0,camOn=false;
+let stream=null,run=0,audio=null;
 async function startCam(){
-  const me=++run;camAt=Date.now();camOn=true;
+  const me=++run;
   try{audio=audio||new AudioContext()}catch(e){}
   let s;
   try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
@@ -216,7 +213,7 @@ async function startCam(){
     if(it){it.scanned=true;open(it)}else{alert('Código no encontrado: '+code+'\nBúscalo por clave o descripción.');clearForm();$('q').focus()}
   }
 }
-function stopCam(){run++;if(camOn){camAt=Date.now();camOn=false}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').classList.add('hide')}
+function stopCam(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').classList.add('hide')}
 function beep(){navigator.vibrate&&navigator.vibrate(80);if(!audio)return;const o=audio.createOscillator();o.frequency.value=1500;o.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}
 
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
@@ -307,25 +304,11 @@ function backupNow(){
     }}catch(e){ok=false}
     finally{backing=null;await persist();if(view==='count')render()}
     // quedó algo pendiente (se capturó mientras subía): otro intento en 15 s; si falló, el de cada 2 min
-    if(S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,ok?15000:30000)}
+    if(ok&&S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
   })();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backupNow()});
 setInterval(()=>backupNow(),2*60*1000);
-$('sum').onclick=()=>{if(S&&S.cup&&S.cup[type]===0)backupNow()};
-// versión nueva publicada: se recarga sola en un momento seguro (sin producto abierto, sin cantidades escritas,
-// sin subir ni guardar). La captura está guardada en el teléfono, así que recargar no la borra.
-const VER='10/12 10:46',BID='466b28e3';let newVer=false;
-// la cámara: ni abierta, ni abriéndose, ni cerrada hace menos de 15 s (Android la tarda en soltar)
-function safeToReload(){return newVer&&!cur&&!editing&&!busy&&!backing&&!syncing&&!persisting&&!stream&&!camOn&&$('cam').classList.contains('hide')&&Date.now()-camAt>15000&&
-  !$('q').value&&!$('cj').value&&!$('pz').value&&$('modal').classList.contains('hide')}
-if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(Date.now()-(+sessionStorage.getItem('recargado')||0)<60000)return; // se acaba de recargar: no repetir
-  // solo si la versión activa es otra; si ya es esta misma (primera instalación) no hace falta recargar
-  // (la copia vieja se borra unos segundos después del cambio, por eso se revisa varias veces)
-  let n=0;const chk=()=>caches.keys().then(k=>{k=k.filter(x=>x.startsWith('conteo-'));
-    if(!k.includes('conteo-'+BID))newVer=true;else if(k.length>1&&++n<10)setTimeout(chk,3000)}).catch(()=>{});chk()});
-setInterval(()=>{if(safeToReload()){sessionStorage.setItem('recargado',Date.now());location.reload()}},3000);
 let recDraw=0;
 async function renderRec(){
   const me=++recDraw,box=$('recs');box.replaceChildren(el('div','Buscando respaldos en Drive…','mut'));

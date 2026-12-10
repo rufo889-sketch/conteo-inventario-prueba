@@ -235,7 +235,11 @@ async function close_(k){
   return b;
 }
 // clave de acceso: la revisa el script de Google, no la app
-const api=async body=>{const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,clave:localStorage.getItem('clave')||body.clave})});if(!r.ok)throw new Error('red');const j=await r.json();if(j.error==='clave'&&!body.clave){localStorage.removeItem('clave');go('lock')}return j};
+// con 4G débil o al bloquear la pantalla una petición puede quedarse colgada para siempre: se corta a los 90 s
+async function post(body,ms=90000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw new Error('red');return await r.json()}
+  finally{clearTimeout(tm)}}
+const api=async body=>{const j=await post({...body,clave:localStorage.getItem('clave')||body.clave});if(j.error==='clave'&&!body.clave){localStorage.removeItem('clave');go('lock')}return j};
 async function login(){
   const c=$('pass').value.trim();if(!c)return;
   $('enter').disabled=true;$('lmsg').textContent='Revisando…';
@@ -273,8 +277,7 @@ function sync(){
         if(!b||b.up===true)continue;
         let ok=false;
         try{
-          const r=await fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:b.name,text:b.text,type:b.type,when:b.when,device,capturista:b.who||'',productos:b.products,clave:localStorage.getItem('clave')})});
-          ok=r.ok&&(await r.json()).ok===true;
+          ok=(await post({name:b.name,text:b.text,type:b.type,when:b.when,device,capturista:b.who||'',productos:b.products,clave:localStorage.getItem('clave')},180000)).ok===true;
         }catch(e){}
         if(!ok)break;
         b.up=true;await store('readwrite',s=>s.put(b,key));
@@ -284,18 +287,24 @@ function sync(){
 }
 addEventListener('online',()=>{sync();backupNow()});
 // ---- respaldo en línea de la captura en curso (por si borran el navegador o pierden el celular)
-function cloudDirty(t){if(!S)return;S.cup=S.cup||{};S.cup[t]=0;clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
+// cver cuenta los cambios: si se guarda otro producto mientras sube el respaldo, sigue pendiente y se vuelve a subir
+const cver={PV:0,BOD:0};
+function cloudDirty(t){if(!S)return;S.cup=S.cup||{};S.cup[t]=0;cver[t]++;clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
 let backing=null;
 function backupNow(){
   if(!UPLOAD_URL||!S||!S.cup||!localStorage.getItem('clave'))return Promise.resolve();
   return backing=backing||(async()=>{
+    const s=S;let ok=true;
     try{for(const t of['PV','BOD']){
-      if(S.cup[t]!==0)continue;
-      const j=await api({accion:'avance',tienda:S.items[0].f[0],device,type:t,counts:S.counts[t],capturista:who(),date:S.date,loaded:S.loaded,when:stamp(new Date())});
-      if(!j.ok)break;
-      if(S.cup[t]===0)S.cup[t]=Date.now();
-    }}catch(e){}
+      if(s.cup[t]!==0)continue;
+      const v=cver[t];
+      const j=await api({accion:'avance',tienda:s.items[0].f[0],device,type:t,counts:s.counts[t],capturista:who(),date:s.date,loaded:s.loaded,when:stamp(new Date())});
+      if(!j.ok){ok=false;break}
+      if(s.cup[t]===0&&cver[t]===v)s.cup[t]=Date.now();
+    }}catch(e){ok=false}
     finally{backing=null;await persist();if(view==='count')render()}
+    // quedó algo pendiente (se capturó mientras subía): otro intento en 15 s; si falló, el de cada 2 min
+    if(ok&&S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
   })();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backupNow()});

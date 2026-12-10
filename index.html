@@ -102,9 +102,12 @@ function buildTxt(now){
 }
 // almacenamiento en el teléfono
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('conteo',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let persisting=0;
 async function persist(){
+  persisting++;
   try{const db=await dbp;await new Promise((ok,no)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'state');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
   catch(e){alert('No se pudo guardar en el teléfono. Exporta el TXT ahora.')}
+  finally{persisting--}
 }
 async function restore(){const db=await dbp;return new Promise(ok=>{const r=db.transaction('s').objectStore('s').get('state');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
 
@@ -130,7 +133,7 @@ function render(){
     const done=Object.entries(counts()).sort((a,b)=>b[1].t-a[1].t);
     let total=0;for(const[k,c]of done)total+=c.cj*+byKey.get(k).f[8]+c.pz;
     const cu=S.cup&&S.cup[type];
-    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'')+(UPLOAD_URL&&done.length?(cu?'\n☁ Respaldado en línea '+hms(new Date(cu)).slice(0,2).join(':'):'\n☁ Pendiente de respaldar en línea'):'');
+    $('sum').textContent=done.length+' productos contados · '+total.toLocaleString('es-MX')+' piezas'+(done.length?'\nToca un producto para corregirlo':'')+(UPLOAD_URL&&done.length?(cu?'\n☁ Respaldado en línea '+hms(new Date(cu)).slice(0,2).join(':'):'\n☁ Pendiente de respaldar en línea (toca aquí para subir)'):'')+'\nVersión '+VER;
     $('list').replaceChildren(...done.slice(0,200).map(([k,c])=>row(byKey.get(k),c.cj+' cj + '+c.pz+' pz')));
   }
   if(view==='send')renderSend();
@@ -304,11 +307,21 @@ function backupNow(){
     }}catch(e){ok=false}
     finally{backing=null;await persist();if(view==='count')render()}
     // quedó algo pendiente (se capturó mientras subía): otro intento en 15 s; si falló, el de cada 2 min
-    if(ok&&S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,15000)}
+    if(S===s&&['PV','BOD'].some(t=>s.cup[t]===0)){clearTimeout(cloudDirty.tm);cloudDirty.tm=setTimeout(backupNow,ok?15000:30000)}
   })();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backupNow()});
 setInterval(()=>backupNow(),2*60*1000);
+$('sum').onclick=()=>{if(S&&S.cup&&S.cup[type]===0)backupNow()};
+// versión nueva publicada: se recarga sola en un momento seguro (sin producto abierto, sin cantidades escritas,
+// sin subir ni guardar). La captura está guardada en el teléfono, así que recargar no la borra.
+const VER='10/12 10:33';let newVer=false;
+function safeToReload(){return newVer&&!cur&&!editing&&!busy&&!backing&&!syncing&&!persisting&&!stream&&
+  !$('q').value&&!$('cj').value&&!$('pz').value&&$('modal').classList.contains('hide')}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(Date.now()-(+sessionStorage.getItem('recargado')||0)<60000)return; // se acaba de recargar: no repetir
+  newVer=true});
+setInterval(()=>{if(safeToReload()){sessionStorage.setItem('recargado',Date.now());location.reload()}},3000);
 let recDraw=0;
 async function renderRec(){
   const me=++recDraw,box=$('recs');box.replaceChildren(el('div','Buscando respaldos en Drive…','mut'));

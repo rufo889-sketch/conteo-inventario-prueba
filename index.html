@@ -72,7 +72,7 @@ let session='';
 // nombre de quien captura en este celular: se pide una vez y se guarda junto a cada producto (no va en el TXT CONT)
 const who=()=>localStorage.getItem('capturista')||'';
 let afterWho='home';
-let editing=false,S=null,byKey=new Map(),byBar=new Map(),cur=null,view='home',type='PV';
+let editing=false,fromCam=false,S=null,byKey=new Map(),byBar=new Map(),cur=null,view='home',type='PV';
 const NAMES={PV:'Artículos PV',BOD:'Artículos Bodega'};
 const TITLES={PV:'Conteo Inventario PV',BOD:'Conteo Inventario Bodega'};
 const counts=()=>S.counts[type];
@@ -94,12 +94,17 @@ function parseLayout(text){
 }
 function index(){
   byKey=new Map();byBar=new Map();
-  for(const it of S.items){byKey.set(it.f[2],it);const b=it.f[5].replace(/^0+/,'');if(b)byBar.set(b,it)}
+  for(const it of S.items){byKey.set(it.f[2],it);const b=it.f[5].replace(/^0+/,'');if(b)byBar.has(b)?byBar.get(b).push(it):byBar.set(b,[it])}
 }
+// regresa todos los productos con ese código: el layout a veces trae el mismo código en dos claves
 function findBarcode(code){
   const c=code.replace(/^0+/,'');
-  return byBar.get(c)||(code.length>=12?byBar.get(c.slice(0,-1)):null)||null;
+  return byBar.get(c)||(code.length>=12?byBar.get(c.slice(0,-1)):null)||[];
 }
+// lo que coincide exacto con lo escrito: la clave o, si no, el código de barras
+const exactos=q=>byKey.has(q)?[byKey.get(q)]:/^\d+$/.test(q)?findBarcode(q):[];
+// el layout viene sin acentos ni ñ: se busca igual aunque los escriban
+const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function buildTxt(now){
   const exp=stamp(now);
   return S.items.filter(i=>!i.fix||counts()[i.f[2]]).sort((a,b)=>a.f[2]-b.f[2]).map(({f})=>{
@@ -122,7 +127,7 @@ async function restore(){const db=await dbp;return new Promise(ok=>{const r=db.t
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function row(it,extra){const d=el('div','','item');d.append(el('div',it.f[3]+' '+it.f[4]),el('small','Clave '+it.f[2]+' · '+it.f[5]+(extra?' · '+extra:'')));d.onclick=()=>open(it,extra&&counts()[it.f[2]]?'edit':'');return d}
 function clearForm(){
-  cur=null;for(const id of['q','desc','facing','status','uxc','cj','pz'])$(id).value='';
+  cur=null;fromCam=false;for(const id of['q','desc','facing','status','uxc','cj','pz'])$(id).value='';
   $('res').replaceChildren();$('prev').textContent='';$('tot').textContent='';
   editing=false;$('save').textContent='GUARDAR';$('rep').classList.add('hide');$('del').classList.add('hide');
 }
@@ -135,7 +140,7 @@ function render(){
   $('start').disabled=$('gen').disabled=$('reset').disabled=$('recover').disabled=!S;
   if(view==='lay')renderLay();
   if(!S)return;
-  $('store').textContent=S.items[0].f[1]+' · '+S.items.length.toLocaleString('es-MX')+' productos';
+  $('store').textContent=S.items[0].f[1]+' · '+S.items.length.toLocaleString('es-MX')+' productos · layout del '+dm(layDay());
   if(view==='count'){
     $('finish').disabled=!Object.keys(counts()).length;
     const done=Object.entries(counts()).sort((a,b)=>b[1].t-a[1].t);
@@ -155,6 +160,15 @@ function open(it,mode){
   if(c){$('prev').textContent='Ya contado: '+c.cj+' cajas y '+c.pz+' piezas';$('save').textContent='SUMAR';$('rep').classList.remove('hide')}
   scrollTo(0,0);$('cj').focus();
 }
+// día en que se cargó el layout (capturas de versiones anteriores no traen S.lay)
+const layDay=()=>S.lay||S.loaded.slice(0,8),dm=d=>d.slice(6,8)+'/'+d.slice(4,6);
+// cantidades que casi siempre son error de dedo o un "U x caja" del layout que no es la caja real
+const BIG={total:300,cajas:50,uxc:100};
+function okQty(it,cj,pz){
+  const u=+it.f[8]||0,t=cj*u+pz;
+  if(t<BIG.total&&cj<BIG.cajas&&!(cj>0&&u>=BIG.uxc))return true;
+  return confirm('Revisa la cantidad de '+it.f[3]+':\n\n'+(cj?cj+' cajas de '+u+' + ':'')+pz+' piezas = '+t.toLocaleString('es-MX')+' piezas.\n\n¿Es correcto?'+(cj?'\nSi la caja real no trae '+u+', cancela y captura todo en piezas.':''));
+}
 const num=id=>{const v=$(id).value.trim();return v===''?0:/^\d{1,6}$/.test(v)?+v:NaN};
 async function commit(sum){
   if(dead)return;
@@ -164,9 +178,10 @@ async function commit(sum){
   if($('cj').value===''&&$('pz').value==='')return alert('Captura cajas o piezas (puede ser 0).');
   const k=cur.f[2],c=counts()[k];
   if(editing)sum=false;
+  if(!okQty(cur,cj,pz))return;
   if(sum&&c){cj+=c.cj;pz+=c.pz}
   counts()[k]={cj,pz,mod:stamp(new Date()),ses:session,t:Date.now(),who:who()};S.dirty[type]=true;cloudDirty(type);
-  const again=cur.scanned;delete cur.scanned;clearForm();render();await persist();
+  const again=fromCam;clearForm();render();await persist();
   if(again)startCam();
 }
 async function loadFile(input){
@@ -176,22 +191,22 @@ async function loadFile(input){
 async function loadText(text){
   const{items,bad}=parseLayout(text);
   if(!items.length){$('msg').textContent='Ese archivo no parece un layout.';return alert('Ese archivo no parece un layout.')}
-  if(any()){if(!confirm('Hay capturas sin finalizar. Se guardan en Respaldos y se carga el nuevo catálogo. ¿Continuar?'))return;
-    try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}
-    await backupNow()}
-  const now=new Date();S={items,counts:{PV:{},BOD:{}},date:day(now),loaded:stamp(now),dirty:{}};
+  if(any()){if(!confirm('Hay capturas sin finalizar. Se guardan en Respaldos (como "sin finalizar") y se carga el nuevo catálogo. ¿Continuar?'))return;
+    try{for(const k of pending())await close_(k,true)}catch(e){return alert('No se pudo guardar el respaldo. No se cambió el catálogo.')}
+    await Promise.race([backupNow(),wait(8000)])} // con mala señal no se queda esperando
+  const now=new Date();S={items,counts:{PV:{},BOD:{}},date:day(now),loaded:stamp(now),lay:day(now),dirty:{}};
   index();go('menu');await persist();
   const fixed=items.filter(i=>i.fix).length;
   $('mtext').textContent=('Descarga Realizada con éxito'+(fixed?'\nRegistros partidos que se unieron: '+fixed:'')+(bad?'\nRenglones que no se pudieron leer: '+bad:''));$('modal').classList.remove('hide');
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
 }
 function search(){
-  const q=$('q').value.trim().toLowerCase();
+  const q=plain($('q').value.trim());
   if(cur){const typed=$('q').value;clearForm();$('q').value=typed}
   if(q.length<2)return $('res').replaceChildren();
-  const exact=byKey.get(q)||(/^\d+$/.test(q)?findBarcode(q):null),out=exact?[exact]:[];
+  const exact=exactos(q),out=[...exact];
   const words=q.split(/\s+/);
-  for(const it of S.items){if(out.length>=20)break;if(it!==exact&&words.every(w=>it.f[3].toLowerCase().includes(w)))out.push(it)}
+  for(const it of S.items){if(out.length>=20)break;if(exact.includes(it))continue;const d=plain(it.f[3]+' '+it.f[4]);if(words.every(w=>d.includes(w)))out.push(it)}
   $('res').replaceChildren(...(out.length?out.map(i=>row(i)):[el('div','Sin resultados','item')]));
 }
 // cámara
@@ -271,8 +286,8 @@ async function startCam(){
     const code=found[0]&&found[0].text;if(!code){continue}
     if(code!==last){last=code;continue}
     stopCam();beep();
-    const it=findBarcode(code);
-    if(it){it.scanned=true;open(it)}else{alert('Código no encontrado: '+code+'\nBúscalo por clave o descripción.');clearForm();$('q').focus()}
+    const its=findBarcode(code);
+    if(its.length===1){open(its[0]);fromCam=true}else if(its.length){clearForm();$('q').value=code;search();scrollTo(0,0);alert('Ese código está en '+its.length+' productos del layout. Elige en la lista cuál es.')}else{alert('Código no encontrado: '+code+'\nBúscalo por clave o descripción.');clearForm();$('q').focus()}
   }
 }
 function stopCam(){run++;if(camOn){camAt=Date.now();camOn=false}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').classList.add('hide')}
@@ -286,14 +301,17 @@ const backups=async()=>(await store('readonly',s=>s.getAll(IDBKeyRange.bound('bk
 const whoSum=c=>{const m={};for(const v of Object.values(c))m[v.who||'Sin nombre']=(m[v.who||'Sin nombre']||0)+1;const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length===1?e[0][0]:e.map(([n,x])=>n+' ('+x+')').join(', ')};
 let lastStamp=0;
 // guarda la copia y solo si quedó guardada borra las capturas de ese conteo
-async function close_(k){
+// sin=true: no se finalizó (se borró o se cargó otro layout); en Drive va aparte para no confundirlo con un conteo bueno
+async function close_(k,sin){
   let ms=Math.floor(Date.now()/1000)*1000;if(ms<=lastStamp)ms=lastStamp+1000;lastStamp=ms;
   const n=new Date(ms),prev=type;type=k;
-  const b={type:k,when:stamp(n),products:Object.keys(S.counts[k]).length,name:'CONT_'+S.items[0].f[0]+'_'+day(n)+'_'+hms(n).join('')+'_1.txt',text:buildTxt(n),who:whoSum(S.counts[k]),up:false};
+  const b={type:k,when:stamp(n),products:Object.keys(S.counts[k]).length,name:'CONT_'+S.items[0].f[0]+'_'+day(n)+'_'+hms(n).join('')+'_1.txt',text:buildTxt(n),who:whoSum(S.counts[k]),sin:!!sin,up:false};
   type=prev;
-  await store('readwrite',s=>s.put(b,'bk:'+ms+':'+k));
-  S.counts[k]={};S.dirty[k]=false;cloudDirty(k);await persist();
-  sync();
+  // la copia y la captura en ceros se guardan juntas: o quedan las dos o ninguna (si no, el conteo podía salir dos veces)
+  const old=S.counts[k];S.counts[k]={};
+  try{await store('readwrite',s=>{s.put(b,'bk:'+ms+':'+k);return s.put(S,'state')})}catch(e){S.counts[k]=old;throw e}
+  S.dirty[k]=false;cloudDirty(k);await persist();
+  sync();backupNow(); // de una vez, por si cierran la app: así no queda la captura en "En curso"
   return b;
 }
 // clave de acceso: la revisa el script de Google, no la app
@@ -337,11 +355,12 @@ function sync(){
       for(const key of keys){
         const b=await store('readonly',s=>s.get(key));
         if(!b||b.up===true)continue;
-        let ok=false;
+        let j;
         try{
-          ok=(await post({name:b.name,text:b.text,type:b.type,when:b.when,device,capturista:b.who||'',productos:b.products,clave:localStorage.getItem('clave')},180000)).ok===true;
+          j=await post({name:b.name,text:b.text,type:b.type,when:b.when,device,capturista:b.who||'',productos:b.products,sin:!!b.sin,clave:localStorage.getItem('clave')},180000);
         }catch(e){}
-        if(!ok)break;
+        if(!j||j.error==='clave')break; // sin internet o clave vieja: se intenta después
+        if(j.ok!==true)continue; // este archivo falló: que no detenga a los demás
         b.up=true;await store('readwrite',s=>s.put(b,key));
       }
     }finally{syncing=null;if(view==='send')renderSend()}
@@ -374,7 +393,7 @@ setInterval(()=>backupNow(),2*60*1000);
 $('sum').onclick=()=>{if(S&&S.cup&&S.cup[type]===0)backupNow()};
 // versión nueva publicada: se recarga sola en un momento seguro (sin producto abierto, sin cantidades escritas,
 // sin subir ni guardar). La captura está guardada en el teléfono, así que recargar no la borra.
-const VER='14/12 10:39',BID='b7e6062b';let newVer=false;
+const VER='22/12 09:52',BID='bbeb7b1e';let newVer=false;
 // la cámara: ni abierta, ni abriéndose, ni cerrada hace menos de 15 s (Android la tarda en soltar)
 function safeToReload(){return newVer&&!dead&&!cur&&!editing&&!busy&&!backing&&!syncing&&!persisting&&!stream&&!camOn&&$('cam').classList.contains('hide')&&Date.now()-camAt>15000&&
   !$('q').value&&!$('cj').value&&!$('pz').value&&$('modal').classList.contains('hide')}
@@ -401,6 +420,7 @@ async function pickRec(a,b){
   const c={};let fuera=0;for(const[k,v]of Object.entries(j.avance.counts||{}))if(byKey.has(k))c[k]=v;else fuera++;
   const now=Object.keys(S.counts[a.type]).length;
   if(!confirm('¿Recuperar '+NAMES[a.type]+' con '+Object.keys(c).length+' productos?'+(now?'\nSe reemplaza lo que hay ahorita en este celular ('+now+' productos).':'')+(fuera?'\n'+fuera+' claves no están en el layout cargado y se omiten.':'')))return renderRec();
+  if(!pending().some(t=>t!==a.type)&&j.avance.date&&j.avance.loaded){S.date=j.avance.date;S.loaded=j.avance.loaded} // sigue siendo el conteo de ese día
   S.counts[a.type]=c;S.dirty[a.type]=true;cloudDirty(a.type);await persist();
   alert('Captura recuperada. Entra a Iniciar Conteo para seguir.');go('menu');
 }
@@ -431,7 +451,7 @@ async function renderSend(){
   out.push(el('h3','Respaldos de conteos anteriores'));
   if(!list.length)out.push(el('div','Todavía no hay respaldos.','mut'));
   else out.push(el('div','Ojo: si vuelves a importar un archivo ya importado, se suma otra vez.','mut'));
-  for(const b of list)out.push(card(NAMES[b.type]+' · '+b.when.slice(6,8)+'/'+b.when.slice(4,6)+' '+b.when.slice(9,14),b.products+' productos · '+b.name+(b.who?'\nCapturó: '+b.who:'')+(UPLOAD_URL?(b.up===true?'\n✓ Guardado en Drive':'\n⏳ Pendiente de subir a Drive (se sube solo al haber internet)'):''),[['Compartir TXT','',()=>share(asFile(b))],['Descargar TXT','',()=>download(asFile(b))]]));
+  for(const b of list)out.push(card(NAMES[b.type]+(b.sin?' (sin finalizar)':'')+' · '+b.when.slice(6,8)+'/'+b.when.slice(4,6)+' '+b.when.slice(9,14),b.products+' productos · '+b.name+(b.who?'\nCapturó: '+b.who:'')+(UPLOAD_URL?(b.up===true?'\n✓ Guardado en Drive':'\n⏳ Pendiente de subir a Drive (se sube solo al haber internet)'):''),[['Compartir TXT','',()=>share(asFile(b))],['Descargar TXT','',()=>download(asFile(b))]]));
   $('send').replaceChildren(...out);
 }
 
@@ -439,10 +459,15 @@ $('file').onchange=e=>loadFile(e.target);
 $('dl').onclick=()=>go('lay');$('enter').onclick=login;$('recover').onclick=()=>go('rec');$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
 $('inv').onclick=()=>go('menu');$('out').onclick=()=>go('home');$('out2').onclick=()=>go('menu');$('okbtn').onclick=()=>$('modal').classList.add('hide');
 $('start').onclick=()=>go('types');$('gen').onclick=()=>go('send');$('back').onclick=()=>go(view==='count'?'types':view==='menu'||view==='who'?'home':'menu');
-const enter=t=>{if(!who())return askWho('types');type=t;session=stamp(new Date());go('count')};
+const enter=t=>{if(!who())return askWho('types');
+  // conteo nuevo en otro día con el layout que ya estaba cargado: el TXT debe llevar la fecha de hoy, no la de aquella carga
+  const n=new Date();
+  if(!any()&&layDay()!==day(n)&&!confirm('El layout de este celular se cargó el '+dm(layDay())+'. ¿Contar con ese layout?\n\nCancela para descargar el de hoy.'))return go('lay');
+  if(!any()&&S.date!==day(n)){S.lay=layDay();S.date=day(n);S.loaded=stamp(n);persist()}
+  type=t;session=stamp(n);go('count')};
 $('tPV').onclick=()=>enter('PV');$('tBOD').onclick=()=>enter('BOD');
 $('scan').onclick=startCam;$('close').onclick=stopCam;$('q').oninput=search;
-$('q').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('q').value.trim(),it=byKey.get(q)||(/^\d+$/.test(q)?findBarcode(q):null);if(it)open(it)};
+$('q').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('q').value.trim(),its=exactos(q);if(its.length===1)open(its[0]);else if(its.length)search()};
 $('cj').oninput=$('pz').oninput=()=>{if(!cur)return;const t=(num('cj')||0)*+cur.f[8]+(num('pz')||0);$('tot').textContent='Total de esta captura: '+t+' piezas'};
 $('save').onclick=()=>commit(true);
 // Enter del teclado: de cajas pasa a piezas y en piezas guarda, como la app original
@@ -456,9 +481,9 @@ function saveWho(){
   if(n.length<2)return alert('Escribe tu nombre (por ejemplo: Ana López).');
   localStorage.setItem('capturista',n);go(afterWho)}
 $('wsave').onclick=saveWho;$('wname').onkeydown=e=>{if(e.key==='Enter')saveWho()};$('chwho').onclick=()=>askWho('home');
-$('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos.'))return;
-  try{for(const k of pending())await close_(k)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}
-  const n=new Date();S.date=day(n);S.loaded=stamp(n);render();persist()};
+$('reset').onclick=async()=>{if(!pending().length)return alert('No hay capturas por borrar.');if(!confirm('¿Borrar las capturas de PV y Bodega? Antes se guarda una copia en Respaldos, marcada "sin finalizar".'))return;
+  try{for(const k of pending())await close_(k,true)}catch(e){return alert('No se pudo guardar el respaldo. No se borró todo.')}
+  const n=new Date();S.lay=layDay();S.date=day(n);S.loaded=stamp(n);render();persist()};
 
 const wasm=Uint8Array.from(atob(WASM64),c=>c.charCodeAt(0));
 ZXingWASM.prepareZXingModule({overrides:{wasmBinary:wasm.buffer}});
